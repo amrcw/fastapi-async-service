@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from fastapi_async_service.api.routes import health
+from fastapi_async_service.api.routes import health, version
 from fastapi_async_service.core.config import Settings, get_settings
 from fastapi_async_service.db.session import create_engine, create_sessionmaker
 
@@ -20,6 +20,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="fastapi-async-service", lifespan=lifespan)
     app.include_router(health.router)
+    app.include_router(version.router)
     return app
 
 

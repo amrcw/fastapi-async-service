@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     services:
@@ -36,14 +36,38 @@ jobs:
       TEST_DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/app_test
 
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install latest version of uv
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
         with:
           enable-cache: true
 
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy
-      - run: uv run pytest
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Install project dependencies
+        run: uv sync --locked
+
+      - name: Check linting
+        run: uv run ruff check .
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+      - name: Check types
+        run: uv run mypy .
+
+      - name: Verify Python version
+        run: uv run python --version
+
+      - name: Run unit tests
+        run: uv run python -m pytest -v
+
+      - name: Run unit tests with coverage
+        run: uv run python -m pytest -v --cov=fastapi_async_service --cov-report=term-missing --cov-fail-under=80
+
+      - name: Audit dependencies for vulnerabilities
+        run: uv run pip-audit
+
