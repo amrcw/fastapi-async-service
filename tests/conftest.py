@@ -12,7 +12,6 @@ from fastapi_async_service.core.config import Settings
 from fastapi_async_service.main import create_app
 
 
-
 @pytest.fixture(scope="session")
 def database_url() -> Iterator[str]:
     """Use TEST_DATABASE_URL if set, otherwise a throwaway Postgres container."""
